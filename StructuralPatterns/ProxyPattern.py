@@ -1,0 +1,100 @@
+from abc import ABC, abstractmethod
+
+# 在代理模式（Proxy Pattern）中，一个类代表另一个类的功能，这种类型的设计模式属于结构型模式。
+# 代理模式通过引入一个代理对象来控制对原对象的访问。代理对象在客户端和目标对象之间充当中介，负责将客户端的请求转发给目标对象，同时可以在转发请求前后进行额外的处理。
+# 在代理模式中，我们创建具有现有对象的对象，以便向外界提供功能接口。
+
+# 意图
+#     为其他对象提供一种代理以控制对这个对象的访问。
+
+# 主要解决的问题
+#     代理模式解决的是在直接访问某些对象时可能遇到的问题，例如对象创建成本高、需要安全控制或远程访问等。
+
+# 使用场景
+#   当需要在访问一个对象时进行一些控制或额外处理时。
+# 实现方式
+#   增加中间层：创建一个代理类，作为真实对象的中间层。
+#   代理与真实对象组合：代理类持有真实对象的引用，并在访问时进行控制。
+# 关键代码
+#   代理类：实现与真实对象相同的接口，并添加额外的控制逻辑。
+#   真实对象：实际执行任务的对象。
+# 应用实例
+#   快捷方式：Windows系统中的快捷方式作为文件或程序的代理。
+#   角色扮演：孙悟空作为高翠兰的代理，猪八戒无法区分。
+#   代售点：购买火车票时，代售点作为火车站的代理。
+#   支票：作为银行账户资金的代理，控制资金的访问。
+#   Spring AOP：使用代理模式来实现面向切面编程。
+# 优点
+#   职责分离：代理模式将访问控制与业务逻辑分离。
+#   扩展性：可以灵活地添加额外的功能或控制。
+#   智能化：可以智能地处理访问请求，如延迟加载、缓存等。
+# 缺点
+#   性能开销：增加了代理层可能会影响请求的处理速度。
+#   实现复杂性：某些类型的代理模式实现起来可能较为复杂。
+# 使用建议
+#   根据具体需求选择合适的代理类型，如远程代理、虚拟代理、保护代理等。
+#   确保代理类与真实对象接口一致，以便客户端透明地使用代理。
+# 注意事项
+#   与适配器模式的区别：适配器模式改变接口，而代理模式不改变接口。
+#   与装饰器模式的区别：装饰器模式用于增强功能，代理模式用于控制访问。
+
+# 结构
+#   代理模式包含以下几个核心角色：
+#   抽象主题（Subject）:
+#       定义了真实主题和代理主题的共同接口，使得代理主题可以替代真实主题。
+#   真实主题（Real Subject）:
+#       实现了抽象主题接口，是代理对象所代表的真实对象。客户端直接访问真实主题，但在某些情况下，可以通过代理主题来间接访问。
+#   代理（Proxy）:
+#       实现了抽象主题接口，并持有对真实主题的引用。代理主题通常在真实主题的基础上提供一些额外的功能，例如延迟加载、权限控制、日志记录等。
+#   客户端（Client）:
+#       使用抽象主题接口来操作真实主题或代理主题，不需要知道具体是哪一个实现类。
+
+
+# 抽象主题：图片接口
+class Image(ABC):
+    @abstractmethod
+    def display(self): ...
+
+
+# 真实主题：高清图片
+class HighResolutionImage(Image):
+    def __init__(self, filename):
+        self.filename = filename
+        self._load_from_disk()  # 模拟从磁盘加载
+
+    def _load_from_disk(self):
+        print(f"加载高清图片: {self.filename}")
+
+    def display(self):
+        print(f"显示图片: {self.filename}")
+
+
+# 代理类：图片代理（兼具虚拟代理和保护代理功能）
+class ImageProxy(Image):
+    def __init__(self, filename, user_role="guest"):
+        self.filename = filename
+        self.user_role = user_role
+        self._real_image = None  # 延迟初始化真实对象
+
+    def display(self):
+        # 保护代理：检查权限
+        if self.user_role != "admin":
+            print("权限不足：仅管理员可查看高清图片")
+            return
+
+        # 虚拟代理：延迟加载真实对象
+        if not self._real_image:
+            self._real_image = HighResolutionImage(self.filename)
+        self._real_image.display()
+
+
+# 客户端代码
+if __name__ == "__main__":
+    # 普通用户访问（权限不足）
+    proxy_guest = ImageProxy("vacation.jpg", "guest")
+    proxy_guest.display()
+
+    # 管理员访问（正常加载）
+    proxy_admin = ImageProxy("vacation.jpg", "admin")
+    proxy_admin.display()
+    proxy_admin.display()  # 第二次调用不会重复加载

@@ -53,6 +53,8 @@ from abc import ABC, abstractmethod
 
 # 使用ABC导入抽象基类模块
 from abc import ABC, abstractmethod
+
+
 # 定义一个名为Beverage的抽象基类，继承自ABC
 class Beverage(ABC):
     # 定义一个抽象方法description，用于获取饮料的描述
@@ -76,7 +78,6 @@ class Coffee(Beverage):  # 定义Coffee类，继承自Beverage基类
 
 class Decorator(Beverage):
     def __init__(self, beverage: Beverage):
-
         """
         装饰器类的初始化方法
         :param beverage: 被装饰的饮料对象，必须是Beverage类型或其子类
@@ -102,7 +103,9 @@ class Milk(Decorator):
 
 class Whip(Decorator):
     def description(self):
-        return self.beverage.description() + ", Whip"  # 返回饮料描述并添加"Whip"作为装饰器描述
+        return (
+            self.beverage.description() + ", Whip"
+        )  # 返回饮料描述并添加"Whip"作为装饰器描述
 
     def cost(self):
         return self.beverage.cost() + 0.5  # 返回饮料价格并加上Whip装饰器的价格0.5
